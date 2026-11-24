@@ -64,3 +64,44 @@ Bienvenido al repositorio del caso de estudio de la Unidad II. Este código base
 - Puedes agregar clases concretas o métodos privados, pero NO puedes modificar las firmas de los métodos en las clases abstractas o interfaces ya definidas.
 - Sube tus cambios y abre un Pull Request (PR).
 - Solicita la revisión de al menos dos compañeros de clase. Una vez aprobada por ellos, la profesora hará el merge final.
+
+## Recompensas de las misiones (T06)
+
+Cada misión tiene una recompensa; si no se indica, son 10 créditos.
+
+Al agregar una misión a `Partida`, queda registrada en esa partida y no se puede agregar a otra. Así, los dos métodos públicos de cobro hacen lo mismo:
+
+- `Heroe.acreditarRecompensa(mision)`: pide a la partida de esa misión que entregue el pago.
+- `Partida.acreditarRecompensa(heroe, mision)`: comprueba que la misión le pertenezca, que esté completada y que no se haya cobrado. Si procede, aumenta el saldo, marca el pago y suma al total de la partida.
+
+Los dos devuelven `true` solamente la primera vez. Si se intenta repetir el cobro, hacerlo con otro héroe o cobrar una misión activa, bloqueada o sin partida, devuelven `false` y no cambian los totales.
+
+Ejemplo: Batman tiene 100 créditos y completa una misión de 30. Puede cobrar primero desde Héroe o desde Partida; termina con **130 créditos y 30 acumulados**. Un segundo cobro por cualquiera de los métodos no cambia nada.
+
+En Python se utilizan los nombres `acreditar_recompensa` y `recompensas_globales`.
+
+Pruebas de Python desde la raíz:
+
+```bash
+python -m unittest discover -s python -p "test_recompensa_mision.py" -v
+```
+
+Pruebas de Java desde `java/`:
+
+```bash
+javac NivelDificultad.java Personaje.java Reto.java Heroe.java Batman.java Mision.java Partida.java TestRecompensaMision.java
+java TestRecompensaMision
+```
+
+### Comprobaciones de seguridad
+
+El pago se protege para que dos cobros simultáneos no dupliquen ni pierdan créditos.
+Si el saldo del héroe o el total de la partida pasarían de **2 147 483 647**,
+el cobro devuelve `false` sin marcar la misión como pagada. En Python se usa el
+mismo límite para que ambos lenguajes respondan igual.
+
+Si falla la entrega del saldo, la misión no queda marcada como pagada y se puede
+volver a intentar. En Python, un error del método interno devuelve `false` y
+se restaura el saldo anterior.
+
+Se mantienen las pruebas de recompensas del T06, sin tocar los retos T05 y T07.
