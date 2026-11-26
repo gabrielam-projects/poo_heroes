@@ -64,3 +64,33 @@ Bienvenido al repositorio del caso de estudio de la Unidad II. Este código base
 - Puedes agregar clases concretas o métodos privados, pero NO puedes modificar las firmas de los métodos en las clases abstractas o interfaces ya definidas.
 - Sube tus cambios y abre un Pull Request (PR).
 - Solicita la revisión de al menos dos compañeros de clase. Una vez aprobada por ellos, la profesora hará el merge final.
+
+
+## Pruebas de Reto Secuencia
+### Python
+Desde la carpeta python:
+
+```bash
+py -m unittest test_mision_intentos.py test_reto_secuencia_joker.py -v
+```
+
+### Java
+Desde la carpeta java:
+
+```bash
+javac *.java
+java TestMisionIntentos
+java TestRetoSecuenciaJoker
+```
+
+### Pruebas realizadas
+- Cambio de dificultad FACIL a MEDIO mediante Joker.
+- Cambio de dificultad MEDIO a DIFICIL mediante Joker.
+- Actualización automática de la secuencia.
+- Actualización de la respuesta correcta.
+- Aceptación y rechazo de respuestas.
+- Bloqueo de misiones después de tres errores.
+- Finalización de misiones con respuesta correcta.
+- Independencia entre diferentes misiones.
+
+Las implementaciones de Java y Python deben producir los mismos resultados.
