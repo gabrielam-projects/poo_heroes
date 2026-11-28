@@ -1,5 +1,7 @@
 from abc import ABC, abstractmethod
 from retos import Reto, RetoSecuencia
+from reto_ruta_corta import RetoRutaCorta
+from dificultad import Dificultad
 from mision import Mision
 from typing import List
 
@@ -55,18 +57,30 @@ class Joker(Villano):
         super().__init__("Joker", "RetoSecuencia")
 
     def complicar_reto(self, reto: Reto) -> None:
-        if isinstance(reto, RetoSecuencia):
+        if isinstance(reto, RetoSecuencia) and reto.admite_modificaciones():
             reto.aumentar_dificultad()
             print("¡El Joker ha complicado la secuencia numérica!")
 
 
-class GreenGoblin(Villano):
-    def __init__(self):
+class GreenGoblin(Villano, Dificultad):
+    def __init__(self, a="B", b="C"):
         super().__init__("Green Goblin", "RetoRutaCorta")
+        self.a = a
+        self.b = b
 
-    def complicar_reto(self, reto: Reto) -> None:
-        # TODO: Complicar reto si es de tipo RetoRutaCorta
-        pass
+    def aplicar(self, reto):
+        if not isinstance(reto, RetoRutaCorta):
+            return False
+        return reto.bloquear_tramo(self.a, self.b)
+
+    def complicar_reto(self, reto):
+        # Sin efecto si la misión del reto no está activa (la firma None no cambia).
+        self.aplicar(reto)
+
+    def plantear_mision(self, id_mision, reto):
+        mision = Mision(id_mision, reto)
+        mision.aplicar_dificultad(self)
+        return mision
 
 
 class Pista:
