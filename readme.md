@@ -71,7 +71,7 @@ Bienvenido al repositorio del caso de estudio de la Unidad II. Este código base
 Desde la carpeta python:
 
 ```bash
-py -m unittest test_mision_intentos.py test_reto_secuencia_joker.py -v
+python3 -m unittest discover -s . -p "test*.py" -v
 ```
 
 ### Java
@@ -94,3 +94,5 @@ java TestRetoSecuenciaJoker
 - Independencia entre diferentes misiones.
 
 Las implementaciones de Java y Python deben producir los mismos resultados.
+### Cambio directo de nivel
+RetoSecuencia actualiza el problema y la respuesta al aumentar la dificultad con Joker o al asignarla directamente (Java: setDificultad; Python: dificultad). Un nivel inválido se rechaza sin alterar el problema. La regeneración pertenece al reto concreto, para no reiniciar otros tipos de retos al cambiar un nivel.

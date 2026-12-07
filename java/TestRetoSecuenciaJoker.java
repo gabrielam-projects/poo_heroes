@@ -10,6 +10,20 @@ public class TestRetoSecuenciaJoker {
 
     public static void main(String[] args) {
 
+        RetoSecuencia directo = new RetoSecuencia(NivelDificultad.FACIL);
+        directo.setDificultad(NivelDificultad.MEDIO);
+        verificar(directo.getSecuenciaIncompleta().equals(Arrays.asList(3, 6, null, 12, 15)),
+                "El setter actualiza la secuencia");
+        verificar(directo.evaluarRespuesta("9") && !directo.evaluarRespuesta("6"),
+                "El setter actualiza la respuesta");
+        directo.setDificultad(NivelDificultad.DIFICIL);
+        verificar(directo.evaluarRespuesta("20") && !directo.evaluarRespuesta("9"),
+                "El setter actualiza DIFICIL");
+        boolean invalido = false;
+        try { directo.setDificultad(null); }
+        catch (IllegalArgumentException ex) { invalido = true; }
+        verificar(invalido && directo.getDificultad() == NivelDificultad.DIFICIL,
+                "Un nivel inválido no cambia el problema");
         Joker joker = new Joker();
 
         // PRUEBA 1: FACIL a MEDIO

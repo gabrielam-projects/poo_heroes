@@ -19,11 +19,9 @@ class Reto(ABC):
     def aumentar_dificultad(self) -> None:
         if self.dificultad == NivelDificultad.FACIL:
             self.dificultad = NivelDificultad.MEDIO
-            self.generar_problema()
 
         elif self.dificultad == NivelDificultad.MEDIO:
             self.dificultad = NivelDificultad.DIFICIL
-            self.generar_problema()
 
 class RetoSecuencia(Reto):
 
@@ -35,6 +33,18 @@ class RetoSecuencia(Reto):
         self.respuesta_correcta = 0
 
         self.generar_problema()
+
+    @property
+    def dificultad(self):
+        return self._dificultad
+
+    @dificultad.setter
+    def dificultad(self, nivel):
+        if not isinstance(nivel, NivelDificultad):
+            raise ValueError("Nivel de dificultad no válido")
+        self._dificultad = nivel
+        if hasattr(self, "patron_numerico"):
+            self.generar_problema()
 
     def generar_problema(self) -> None:
 

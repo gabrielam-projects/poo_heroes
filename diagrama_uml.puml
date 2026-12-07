@@ -87,6 +87,8 @@ class RetoSecuencia {
   + evaluarRespuesta(respuesta: String): Boolean
   + generarProblema(): void
   + getSecuenciaIncompleta(): List<Integer>
+  + aumentarDificultad(): void
+  + setDificultad(d: NivelDificultad): void
 }
 
 class RetoOrdenamiento {

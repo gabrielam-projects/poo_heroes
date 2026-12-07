@@ -59,6 +59,21 @@ public class RetoSecuencia extends Reto {
     }
 
     @Override
+    public void aumentarDificultad() {
+        super.aumentarDificultad();
+        generarProblema();
+    }
+
+    @Override
+    public void setDificultad(NivelDificultad dificultad) {
+        if (dificultad == null) {
+            throw new IllegalArgumentException("Nivel de dificultad no válido");
+        }
+        super.setDificultad(dificultad);
+        generarProblema();
+    }
+
+    @Override
     public boolean evaluarRespuesta(String respuesta) {
 
         if (respuesta == null || respuesta.trim().isEmpty()) {
