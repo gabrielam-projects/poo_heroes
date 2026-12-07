@@ -42,6 +42,7 @@ public abstract class Reto {
         exigirModificable();
         if (this.dificultad == NivelDificultad.FACIL) {
             this.dificultad = NivelDificultad.MEDIO;
+
         } else if (this.dificultad == NivelDificultad.MEDIO) {
             this.dificultad = NivelDificultad.DIFICIL;
         }

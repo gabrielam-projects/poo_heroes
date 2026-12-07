@@ -10,13 +10,13 @@ public class RetoRutaCorta extends Reto {
 
     public RetoRutaCorta() {
         this("A", "D");
-        generarProblema();
     }
 
     public RetoRutaCorta(String origen, String destino) {
         super("Ruta corta", NivelDificultad.FACIL);
         this.origen = origen;
         this.destino = destino;
+        if ("A".equals(origen) && "D".equals(destino)) generarProblema();
     }
 
     public void agregarTramo(String a, String b, int costo) {

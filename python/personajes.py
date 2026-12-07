@@ -4,6 +4,7 @@ from reto_ruta_corta import RetoRutaCorta
 from dificultad import Dificultad
 from mision import Mision
 from typing import List
+from threading import RLock
 
 class Personaje(ABC):
     def __init__(self, nombre: str):
@@ -14,26 +15,40 @@ class Heroe(Personaje, ABC):
     def __init__(self, nombre: str, saldo: int = 100):
         super().__init__(nombre)
         self.saldo = saldo
+        self._saldo_lock = RLock()
 
     @abstractmethod
     def consultar_saldo(self) -> int:
         return self.saldo
 
     def pagar(self, costo: int) -> bool:
-        if self.saldo >= costo:
-            self.saldo -= costo
-            return True
-        return False
+        with self._saldo_lock:
+            if self.saldo >= costo:
+                self.saldo -= costo
+                return True
+            return False
 
+    def acreditar_recompensa(self, mision: Mision) -> bool:
+        if mision is None or mision.partida is None:
+            return False
+        return mision.partida.acreditar_recompensa(self, mision)
+
+    def _recibir_recompensa(self, cantidad):
+        with self._saldo_lock:
+            if cantidad <= 0 or self.saldo > 2147483647 - cantidad:
+                return False
+            self.saldo += cantidad
+            return True
 
 
 class Batman(Heroe):
     def __init__(self):
         super().__init__("Batman", 100)
-        
+
     def consultar_saldo(self) -> int:
-        return self.saldo
-    
+        with self._saldo_lock:
+            return self.saldo
+
     def resolver_mision(self, mision: Mision, respuesta: str) -> bool:
         return mision.procesar_intento(respuesta)
 
@@ -113,6 +128,6 @@ class Alfred(Ayudante):
 
     def obtener_pista(self, i: int) -> str:
         try:
-            return self.__pistas[i].getTexto() 
+            return self.__pistas[i].getTexto()
         except IndexError:
             return "Índice de pista no válido."
