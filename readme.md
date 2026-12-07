@@ -64,3 +64,162 @@ Bienvenido al repositorio del caso de estudio de la Unidad II. Este código base
 - Puedes agregar clases concretas o métodos privados, pero NO puedes modificar las firmas de los métodos en las clases abstractas o interfaces ya definidas.
 - Sube tus cambios y abre un Pull Request (PR).
 - Solicita la revisión de al menos dos compañeros de clase. Una vez aprobada por ellos, la profesora hará el merge final.
+
+
+## Pruebas de Reto Secuencia
+### Python
+Desde la carpeta python:
+
+```bash
+python3 -m unittest discover -s . -p "test*.py" -v
+```
+
+### Java
+Desde la carpeta java:
+
+```bash
+javac *.java
+java TestMisionIntentos
+java TestRetoSecuenciaJoker
+```
+
+### Pruebas realizadas
+- Cambio de dificultad FACIL a MEDIO mediante Joker.
+- Cambio de dificultad MEDIO a DIFICIL mediante Joker.
+- Actualización automática de la secuencia.
+- Actualización de la respuesta correcta.
+- Aceptación y rechazo de respuestas.
+- Bloqueo de misiones después de tres errores.
+- Finalización de misiones con respuesta correcta.
+- Independencia entre diferentes misiones.
+
+Las implementaciones de Java y Python deben producir los mismos resultados.
+### Cambio directo de nivel
+RetoSecuencia actualiza el problema y la respuesta al aumentar la dificultad con Joker o al asignarla directamente (Java: setDificultad; Python: dificultad). Un nivel inválido se rechaza sin alterar el problema. La regeneración pertenece al reto concreto, para no reiniciar otros tipos de retos al cambiar un nivel.
+
+
+## Recompensas de las misiones (T06)
+
+Cada misión tiene una recompensa; si no se indica, son 10 créditos.
+
+Al agregar una misión a `Partida`, queda registrada en esa partida y no se puede agregar a otra. Así, los dos métodos públicos de cobro hacen lo mismo:
+
+- `Heroe.acreditarRecompensa(mision)`: pide a la partida de esa misión que entregue el pago.
+- `Partida.acreditarRecompensa(heroe, mision)`: comprueba que la misión le pertenezca, que esté completada y que no se haya cobrado. Si procede, aumenta el saldo, marca el pago y suma al total de la partida.
+
+Los dos devuelven `true` solamente la primera vez. Si se intenta repetir el cobro, hacerlo con otro héroe o cobrar una misión activa, bloqueada o sin partida, devuelven `false` y no cambian los totales.
+
+Ejemplo: Batman tiene 100 créditos y completa una misión de 30. Puede cobrar primero desde Héroe o desde Partida; termina con **130 créditos y 30 acumulados**. Un segundo cobro por cualquiera de los métodos no cambia nada.
+
+En Python se utilizan los nombres `acreditar_recompensa` y `recompensas_globales`.
+
+Pruebas de Python desde la raíz:
+
+```bash
+python -m unittest discover -s python -p "test_recompensa_mision.py" -v
+```
+
+Pruebas de Java desde `java/`:
+
+```bash
+javac NivelDificultad.java Personaje.java Reto.java Heroe.java Batman.java Mision.java Partida.java TestRecompensaMision.java
+java TestRecompensaMision
+```
+
+### Comprobaciones de seguridad
+
+El pago se protege para que dos cobros simultáneos no dupliquen ni pierdan créditos.
+Si el saldo del héroe o el total de la partida pasarían de **2 147 483 647**,
+el cobro devuelve `false` sin marcar la misión como pagada. En Python se usa el
+mismo límite para que ambos lenguajes respondan igual.
+
+Si falla la entrega del saldo, la misión no queda marcada como pagada y se puede
+volver a intentar. En Python, un error del método interno devuelve `false` y
+se restaura el saldo anterior.
+
+Se mantienen las pruebas de recompensas del T06, sin tocar los retos T05 y T07.
+
+### UML completo
+El diagrama general conserva las jerarquías y las relaciones de composición Partida–Mision y Mision–Reto. Las notas señalan diferencias de nombres y tareas de alineación todavía pendientes; los diagramas de una contribución no reemplazan el modelo completo.
+
+
+## Ruta corta y Green Goblin
+
+El reto usa estos caminos (se puede pasar en ambos sentidos):
+
+| Tramo | Costo |
+|---|---|
+| A-B | 2 |
+| A-C | 5 |
+| B-C | 1 |
+| B-D | 4 |
+| C-D | 2 |
+
+Se usa Dijkstra para encontrar el costo menor, desde A hasta D.
+
+- Ruta correcta: A-B-C-D, costo 5.
+- A-B-D cuesta 6, así que no es la mejor al inicio.
+- Green Goblin bloquea B-C y la nueva ruta correcta es A-B-D, costo 6.
+- Si bloquear un tramo deja el destino sin acceso, se cancela el bloqueo.
+- No se cambió la firma de ningún método existente (`Dificultad.aplicar(Reto)`, `Villano.complicarReto(Reto)`, etc.).
+
+### Contrato: el reto respeta el estado de su misión
+
+El estado de la misión se protege en el propio `Reto`, no solo en `Mision`, para que llamar al villano directamente (`GreenGoblin.complicarReto(reto)` o `GreenGoblin.aplicar(reto)`) no evite la validación.
+
+- **Cómo se da el contexto:** `Mision` se registra como contexto de su reto en su constructor. El código que usa el reto no tiene que pasar nada ni puede olvidarlo. Un reto pertenece a una sola misión; asociarlo a otra distinta lanza `IllegalStateException` (Python: `RuntimeError`).
+- **Cómo se valida:** `Reto.admiteModificaciones()` (Python: `admite_modificaciones()`) consulta el estado de la misión en vivo. Es `true` si el reto no tiene misión (todavía se está preparando) o si la misión está `activa`.
+- **Misión `completada` o `bloqueada`:** el reto conserva su grafo, sus costos y su solución.
+    - `bloquearTramo()` devuelve `false` sin tocar el grafo.
+    - `GreenGoblin.aplicar()` devuelve `false`, y `GreenGoblin.complicarReto()` y `Joker.complicarReto()` no tienen efecto, porque son `void`.
+    - `Mision.aplicarDificultad()` devuelve `false` (revisa antes, sin llegar al reto).
+    - `agregarTramo()`, `generarProblema()`, `aumentarDificultad()` y `setDificultad()` lanzan `IllegalStateException` (Python: `RuntimeError`).
+- **Misión `activa`:** el obstáculo se aplica por cualquiera de las dos vías, siempre que el destino siga accesible.
+- `copiarGrafo()` (Python: `copiar_grafo()`) devuelve una copia independiente de los tramos para poder comprobar que no cambiaron.
+- Se agregaron métodos concretos a `Reto`; no se modificó ninguna firma existente.
+
+Caso de aceptación: se completa la misión con `A-B-C-D` (costo mínimo 5) y se intenta aplicar el obstáculo de Green Goblin. La misión sigue `completada`, el costo mínimo sigue en 5 y `A-B-C-D` sigue siendo la respuesta correcta.
+
+Pruebas de Python:
+
+```bash
+python -m unittest discover -s python -p "test_ruta_corta.py" -v
+```
+
+Para las pruebas de Python también se pueden correr todas desde `python/`:
+
+```bash
+cd python
+python -m unittest discover -s . -p "test_*.py" -v
+```
+
+Pruebas de Java:
+
+```bash
+cd java
+javac NivelDificultad.java Personaje.java Reto.java RetoSecuencia.java Dificultad.java Mision.java Villano.java Joker.java RetoRutaCorta.java GreenGoblin.java TestRutaCorta.java
+java TestRutaCorta
+```
+
+### Convivencia de secuencias, recompensas y rutas
+- Se mantiene el UML general completo y la composición Partida–Mision–Reto.
+- La secuencia se regenera al cambiar su nivel; la generación de un nuevo reto concreto no se añade a la clase base.
+- Una instancia de Reto pertenece a una sola misión; para misiones distintas se crean instancias distintas.
+- Los cambios directos de dificultad y la generación de problemas también respetan el estado de la misión.
+- Los pagos directos del héroe y los pagos por Partida usan el mismo registro de recompensa.
+
+### Pruebas conjuntas de integración
+Desde la raíz del repositorio:
+
+```bash
+python3 -m unittest discover -s python -p 'test*.py' -v
+mkdir -p /tmp/poo-heroes-clases
+javac -encoding UTF-8 -d /tmp/poo-heroes-clases java/*.java
+java -cp /tmp/poo-heroes-clases TestMisionIntentos
+java -cp /tmp/poo-heroes-clases PruebaRetoSecuencia
+java -cp /tmp/poo-heroes-clases TestRetoSecuenciaJoker
+java -cp /tmp/poo-heroes-clases TestRecompensaMision
+java -cp /tmp/poo-heroes-clases TestRutaCorta
+java -cp /tmp/poo-heroes-clases TestIntegracionMVP
+```
+Las pruebas conjuntas cubren resolución real, cobro único, rechazo de cambios después de completar o bloquear, y compatibilidad de los constructores de ruta entre Java y Python.
