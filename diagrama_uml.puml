@@ -1,67 +1,181 @@
 @startuml
-title T06 - Recompensas de misiones
+!theme plain
 skinparam classAttributeIconSize 0
+skinparam nodesep 60
+skinparam ranksep 60
 skinparam linetype ortho
 
-abstract class Personaje {
-  # nombre: String
+' ==========================================
+' ENUMERACIONES Y COMPONENTES BASE
+' ==========================================
+enum NivelDificultad {
+  FACIL
+  MEDIO
+  DIFICIL
 }
 
-abstract class Heroe {
-  # saldo: int
-  + consultarSaldo(): int
-  + acreditarRecompensa(m: Mision): boolean
-  ~ recibirRecompensa(cantidad: int): boolean
+' ==========================================  
+' JERARQUÍA DE PERSONAJES Y VILLANOS
+' ==========================================
+abstract class Personaje <<abstract>> {
+  # nombre: String
+  + getNombre(): String
+}
+
+abstract class Heroe <<abstract>> {
+  # saldo: Integer
+  + Heroe(nombre: String, saldo: Integer)
+  + consultarSaldo(): Integer
+  + acreditarRecompensa(m: Mision): Boolean
+  ~ recibirRecompensa(cantidad: int): Boolean
+  + pagar(costo: Integer): Boolean
 }
 
 class Batman {
-  + resolverMision(m: Mision, respuesta: String): boolean
+  + comprarPista(a: Ayudante, m: Mision): Boolean
+  + resolverMision(m: Mision, respuesta: String): Boolean
 }
 
-abstract class Reto
-
-class Mision {
-  - id: String
-  - estado: String
-  - reto: Reto
-  - recompensa: int
-  - recompensaAcreditada: boolean
-  - partida: Partida
-  + Mision(id: String, reto: Reto)
-  + Mision(id: String, reto: Reto, recompensa: int)
-  + completar(): void
-  + getPartida(): Partida
-  ~ asignarPartida(partida: Partida): void
-  + getRecompensa(): int
-  + isRecompensaAcreditada(): boolean
-  ~ marcarRecompensaAcreditada(): boolean
+abstract class Villano <<abstract>> {
+  # tipoRetoEspecialidad: String
+  + {abstract} complicarReto(r: Reto): void
+  + plantearMision(r: Reto): Mision
 }
 
-class Partida {
-  - misiones: List<Mision>
-  - recompensasGlobales: int
-  + agregarMision(m: Mision): void
-  + acreditarRecompensa(h: Heroe, m: Mision): boolean
-  + getRecompensasGlobales(): int
+class Joker {
+  + complicarReto(r: Reto): void
+}
+
+class GreenGoblin {
+  + complicarReto(r: Reto): void
+}
+
+abstract class Ayudante <<abstract>> {
+  # costoPista: int
+  + darPista(m: Mision): String
+}
+
+class Alfred {
+  - pistas: List<Pista>
+  + obtenerPista(i: Integer): String
 }
 
 Personaje <|-- Heroe
+Personaje <|-- Villano
+Personaje <|-- Ayudante
 Heroe <|-- Batman
-Mision --> Reto
-Partida "1" o-- "0..*" Mision : registra
-Mision --> Partida : pertenece a
-Heroe ..> Partida : solicita cobro
+Villano <|-- Joker
+Villano <|-- GreenGoblin
+Ayudante <|-- Alfred
 
-note bottom of Partida
-  El pago se protege de cobros simultáneos.
-  Revisa los límites antes de sumar.
-  Marca la misión pagada al completar el abono.
-  Si no se puede pagar, devuelve false.
+' ==========================================
+' JERARQUÍA DE RETOS MATEMÁTICOS
+' ==========================================
+abstract class Reto <<abstract>> {
+  # descripcion: String
+  # dificultad: NivelDificultad
+  + {abstract} evaluarRespuesta(respuesta: String): Boolean
+  + {abstract} generarProblema(): void
+  + aumentarDificultad(): void
+  + getDificultad(): NivelDificultad
+  + setDificultad(d: NivelDificultad): void
+}
+
+class RetoSecuencia {
+  - patronNumerico: List<Integer>
+  - secuenciaIncompleta: List<Integer>
+  - respuestaCorrecta: Integer
+  + evaluarRespuesta(respuesta: String): Boolean
+  + generarProblema(): void
+  + getSecuenciaIncompleta(): List<Integer>
+  + aumentarDificultad(): void
+  + setDificultad(d: NivelDificultad): void
+}
+
+class RetoOrdenamiento {
+  - elementosDesordenados: List<Integer>
+  + evaluarRespuesta(respuesta: String): Boolean
+  + generarProblema(): void
+}
+
+class RetoRutaCorta {
+  - grafoNodos: String
+  - origen: String
+  - destino: String
+  + evaluarRespuesta(respuesta: String): Boolean
+  + generarProblema(): void
+}
+
+Reto <|-- RetoSecuencia
+Reto <|-- RetoOrdenamiento
+Reto <|-- RetoRutaCorta
+Reto --> NivelDificultad
+
+' ==========================================
+' ESTRUCTURA DEL JUEGO Y MISIóN
+' ==========================================
+class Partida {
+  - recompensasGlobales: Integer
+  - misiones: List<Mision>
+  + iniciarJuego(): void
+  + agregarMision(m: Mision): void
+  + acreditarRecompensa(h: Heroe, m: Mision): Boolean
+  + getRecompensasGlobales(): int
+}
+
+class Mision {
+  - id: String
+  - estado: String = "activa"
+  - recompensa: Integer
+  - recompensaAcreditada: Boolean = false
+  - partida: Partida
+  - reto: Reto
+  - errores: Integer = 0
+  - {static} LIMITE_ERRORES: Integer = 3
+  + consultarEstado(): String
+  + getEstado(): String
+  + consultarIntentosRestantes(): Integer
+  + procesarIntento(respuesta: String): Boolean
+  + completar(): void
+  + Mision(id: String, reto: Reto)
+  + Mision(id: String, reto: Reto, recompensa: int)
+  + getReto(): Reto
+  + getPartida(): Partida
+  + getRecompensa(): int
+  + isRecompensaAcreditada(): Boolean
+  ~ asignarPartida(p: Partida): Boolean
+  ~ marcarRecompensaAcreditada(): Boolean
+}
+
+class Pista {
+  - texto: String
+  - precio: Integer
+  + getTexto(): String
+}
+
+Partida "1" *-- "0..*" Mision : coordina >
+Mision "1" *-- "1" Reto : contiene >
+Mision "1" *-- "0..*" Pista : ofrece >
+
+' RELACIONES DE INTERACCIÓN
+Heroe "0..*" -right-> "1" Ayudante : pide ayuda >
+Villano "1" -down-> "1..*" Reto : altera / complica >
+Batman "1" ..> "0..*" Partida : juega >
+
+Mision --> Partida : consulta su propietaria
+Heroe ..> Partida : solicita acreditar recompensa
+
+note right of Partida
+  Composición: cada misión tiene una única partida propietaria.
+  El cobro directo del héroe delega en esa partida.
+  Saldo, marca de pago y acumulado se actualizan una sola vez.
 end note
 
-note right of Mision
-  Una misión solo puede estar en
-  una partida. En Python los nombres
-  de los métodos usan guion bajo.
+note bottom of Heroe
+  Java conserva temporalmente intentosRestantes y restarIntento()
+  hasta resolver T02; Batman conserva errores sin uso efectivo.
+  El contador válido permanece exclusivamente en Mision.
+  Constructor Java vigente: Heroe(nombre, saldo, intentosRestantes).
+  Python: Heroe(nombre, saldo=100).
 end note
 @enduml

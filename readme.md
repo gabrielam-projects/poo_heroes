@@ -65,6 +65,39 @@ Bienvenido al repositorio del caso de estudio de la Unidad II. Este código base
 - Sube tus cambios y abre un Pull Request (PR).
 - Solicita la revisión de al menos dos compañeros de clase. Una vez aprobada por ellos, la profesora hará el merge final.
 
+
+## Pruebas de Reto Secuencia
+### Python
+Desde la carpeta python:
+
+```bash
+python3 -m unittest discover -s . -p "test*.py" -v
+```
+
+### Java
+Desde la carpeta java:
+
+```bash
+javac *.java
+java TestMisionIntentos
+java TestRetoSecuenciaJoker
+```
+
+### Pruebas realizadas
+- Cambio de dificultad FACIL a MEDIO mediante Joker.
+- Cambio de dificultad MEDIO a DIFICIL mediante Joker.
+- Actualización automática de la secuencia.
+- Actualización de la respuesta correcta.
+- Aceptación y rechazo de respuestas.
+- Bloqueo de misiones después de tres errores.
+- Finalización de misiones con respuesta correcta.
+- Independencia entre diferentes misiones.
+
+Las implementaciones de Java y Python deben producir los mismos resultados.
+### Cambio directo de nivel
+RetoSecuencia actualiza el problema y la respuesta al aumentar la dificultad con Joker o al asignarla directamente (Java: setDificultad; Python: dificultad). Un nivel inválido se rechaza sin alterar el problema. La regeneración pertenece al reto concreto, para no reiniciar otros tipos de retos al cambiar un nivel.
+
+
 ## Recompensas de las misiones (T06)
 
 Cada misión tiene una recompensa; si no se indica, son 10 créditos.
@@ -105,3 +138,6 @@ volver a intentar. En Python, un error del método interno devuelve `false` y
 se restaura el saldo anterior.
 
 Se mantienen las pruebas de recompensas del T06, sin tocar los retos T05 y T07.
+
+### UML completo
+El diagrama general conserva las jerarquías y las relaciones de composición Partida–Mision y Mision–Reto. Las notas señalan diferencias de nombres y tareas de alineación todavía pendientes; los diagramas de una contribución no reemplazan el modelo completo.

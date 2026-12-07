@@ -13,6 +13,7 @@ public abstract class Reto {
     public void aumentarDificultad() {
         if (this.dificultad == NivelDificultad.FACIL) {
             this.dificultad = NivelDificultad.MEDIO;
+
         } else if (this.dificultad == NivelDificultad.MEDIO) {
             this.dificultad = NivelDificultad.DIFICIL;
         }
